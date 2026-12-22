@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El paseo de Flor y Doki</title>
+<meta name="claude:search" content="Animated 3D Christmas greeting in Spanish. Flor, a stylised 3D character, walks her puppy Doki through a snowy park while the sky turns from sunset to night, a Christmas tree lights up with musical fairy lights, and Feliz Navidad forms in the sky with snow and fireworks. Drag to look around; tap the sky, the tree, Flor or Doki. Also: Christmas card, tarjeta navideña, sorpresa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141a33">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cream:#fff4e2;--yarn:#c9212f;--night:#141a33}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--cream);font:16px/1.5 Figtree,system-ui,sans-serif;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+h1,h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:600 16px/1 Figtree,system-ui,sans-serif;color:var(--cream);border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(24px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));background:linear-gradient(to top,rgba(24,16,38,.9),rgba(24,16,38,.55) 32%,rgba(24,16,38,0) 58%);transition:opacity .9s}
+#cover.off{opacity:0;pointer-events:none}
+#cover>div{width:100%;max-width:520px}
+#cover h1{font-size:clamp(36px,10vw,52px)}
+#cover p{margin:12px 0 20px;max-width:38ch}
+#go{position:relative;overflow:hidden;min-height:56px;padding:0 30px;border-radius:28px;background:var(--yarn);font-size:18px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#go:disabled{background:#4b3a52;cursor:progress}
+#go i{position:absolute;inset:0;background:var(--yarn);transform-origin:left;transform:scaleX(0);transition:transform .25s}
+#go span{position:relative}
+#cap{position:fixed;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:0;padding:0 24px;text-align:center;font-size:clamp(18px,4.6vw,24px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8),0 2px 18px rgba(0,0,0,.7);opacity:0;transition:opacity .7s;pointer-events:none;text-wrap:balance}
+#cap.on{opacity:1}
+#bar{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:8px;padding:0 12px;pointer-events:none}
+#bar button{pointer-events:auto;min-height:48px;padding:0 16px;border-radius:24px;background:rgba(20,20,44,.74);box-shadow:inset 0 0 0 1px rgba(255,244,226,.24);transition:opacity .6s,visibility .6s,background .2s}
+#bar button:active{background:var(--yarn)}
+#bar .late{opacity:0;visibility:hidden}
+#bar.end .late{opacity:1;visibility:visible}
+#bar button.ic{width:48px;padding:0;display:grid;place-items:center;flex:none}
+#bar[hidden]{display:none}
+#bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=true] .x{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:380px){#bar{gap:6px}#bar button{padding:0 12px;font-size:15px}}
+@media(min-aspect-ratio:1/1){#cover{justify-content:center;padding-left:max(6vw,env(safe-area-inset-left,0px));background:linear-gradient(to right,rgba(24,16,38,.88),rgba(24,16,38,.5) 38%,rgba(24,16,38,0) 62%)}#cover>div{max-width:min(400px,44vw)}#cover h1{font-size:clamp(34px,5vw,52px)}}
+@media(max-height:460px){#bar{left:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;top:12px;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:0}#bar button{min-height:44px}#bar button.ic{width:44px}
+#cap{bottom:20px;right:auto;max-width:36vw;text-align:left;font-size:18px;padding-left:max(20px,env(safe-area-inset-left,0px))}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Parque nevado en 3D: Flor pasea con su perrito Doki hasta un árbol de Navidad"></canvas>
+<section id="cover"><div>
+  <h1>Una sorpresa para Flor</h1>
+  <p id="lead">Doki ya tiene puesta su correa. Sube el volumen y acompáñalos a pasear por el parque.</p>
+  <button id="go" disabled><i></i><span>Preparando el parque</span></button>
+</div></section>
+<p id="cap" role="status"></p>
+<h2 id="greet" class="sr" hidden>Feliz Navidad</h2>
+<div id="bar" hidden>
+  <button id="bF" class="late">Cohetes</button>
+  <button id="bL" class="late">Luces</button>
+  <button id="bD" class="late">Doki</button>
+  <button id="bR" class="late ic" aria-label="Ver otra vez" title="Ver otra vez"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button>
+  <button id="snd" class="ic" aria-pressed="true" aria-label="Sonido" title="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="figuras.js"></script>
+<script src="parque.js"></script>
+<script src="sonido.js"></script>
+<script src="paseo.js"></script>
+</body>
+</html>
